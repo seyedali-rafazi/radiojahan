@@ -9,7 +9,7 @@ import { StationArtwork } from '@/components/ui/StationArtwork';
 import { getPlaybackStatusText } from '@/features/player/utils/statusText';
 import { FA } from '@/localization/fa';
 import { usePlayerStore } from '@/store/usePlayerStore';
-import { rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlTextStyle } from '@/utils/rtl';
 
 export const MiniPlayer: React.FC = () => {
   const router = useRouter();
@@ -32,12 +32,12 @@ export const MiniPlayer: React.FC = () => {
     <Animated.View
       entering={FadeInDown.duration(240)}
       exiting={FadeOutDown.duration(200)}
-      style={styles.wrapper}
+      style={[styles.wrapper, RTL_CONTAINER_STYLE]}
     >
       <GlassPanel highlighted={isPlaying} borderRadius={RADIUS.lg} style={styles.panel}>
         <Pressable
           onPress={() => router.push('/player')}
-          style={[styles.inner, { flexDirection: rtlRowDirection() }]}
+          style={styles.inner}
         >
           <StationArtwork
             uri={currentStation.favicon}
@@ -47,10 +47,10 @@ export const MiniPlayer: React.FC = () => {
           />
 
           <View style={styles.infoCol}>
-            <Text style={[styles.name, { textAlign: rtlTextAlign() }]} numberOfLines={1}>
+            <Text style={[styles.name, rtlTextStyle()]} numberOfLines={1}>
               {currentStation.name}
             </Text>
-            <View style={[styles.statusRow, { flexDirection: rtlRowDirection() }]}>
+            <View style={styles.statusRow}>
               <View
                 style={[
                   styles.statusDot,
@@ -67,7 +67,7 @@ export const MiniPlayer: React.FC = () => {
                 style={[
                   styles.statusText,
                   isError && styles.errorText,
-                  { textAlign: rtlTextAlign() },
+                  rtlTextStyle(),
                 ]}
                 numberOfLines={1}
               >
@@ -115,12 +115,14 @@ const styles = StyleSheet.create({
   },
   inner: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SPACING.sm,
     gap: SPACING.sm,
   },
   infoCol: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   name: {
@@ -129,6 +131,7 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   statusRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },

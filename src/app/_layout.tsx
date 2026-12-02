@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { I18nManager, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,16 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { COLORS } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';
-
-// Configure RTL at module initialization
-try {
-  I18nManager.allowRTL(true);
-  if (!I18nManager.isRTL) {
-    I18nManager.forceRTL(true);
-  }
-} catch {
-  // Some web runtimes may ignore native I18nManager
-}
+import { RTL_CONTAINER_STYLE } from '@/utils/rtl';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -88,14 +79,14 @@ export default function RootLayout() {
 
   return (
     <ErrorBoundary>
-      <GestureHandlerRootView style={styles.root}>
+      <GestureHandlerRootView style={[styles.root, RTL_CONTAINER_STYLE]}>
         <SafeAreaProvider>
           <QueryClientProvider client={queryClient}>
             <StatusBar style="light" />
             <Stack
               screenOptions={{
                 headerShown: false,
-                contentStyle: { backgroundColor: COLORS.background },
+                contentStyle: { backgroundColor: COLORS.background, direction: 'rtl' },
                 animation: 'fade',
               }}
             >

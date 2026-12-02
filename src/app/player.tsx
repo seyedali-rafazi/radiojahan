@@ -35,7 +35,7 @@ import {
   formatStationLanguage,
   toPersianDigits,
 } from '@/utils/persian';
-import { rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlTextStyle } from '@/utils/rtl';
 
  
 const EARTH_HORIZON_IMAGE = require('../../assets/images/earth-horizon.jpg');
@@ -124,7 +124,7 @@ export default function NowPlayingScreen() {
 
   if (!currentStation) {
     return (
-      <View style={[styles.root, { backgroundColor: palette.background }]}>
+      <View style={[styles.root, RTL_CONTAINER_STYLE, { backgroundColor: palette.background }]}>
         <View style={[styles.topBar, { paddingTop: insets.top + SPACING.xs }]}>
           <Pressable onPress={() => router.back()} style={styles.topIconBtn}>
             <Ionicons name="chevron-down" size={24} color={COLORS.textPrimary} />
@@ -158,7 +158,7 @@ export default function NowPlayingScreen() {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.background }]}>
+    <View style={[styles.root, RTL_CONTAINER_STYLE, { backgroundColor: palette.background }]}>
       {/* Subtle photorealistic Earth backdrop illuminated behind artwork */}
       <Image
         source={EARTH_HORIZON_IMAGE}
@@ -175,7 +175,7 @@ export default function NowPlayingScreen() {
       <View
         style={[
           styles.topBar,
-          { paddingTop: insets.top + SPACING.xs, flexDirection: rtlRowDirection() },
+          { paddingTop: insets.top + SPACING.xs },
         ]}
       >
         <Pressable
@@ -316,29 +316,29 @@ export default function NowPlayingScreen() {
             <Pressable
               onPress={handleOpenCountry}
               disabled={!country}
-              style={[styles.techRow, { flexDirection: rtlRowDirection() }]}
+              style={styles.techRow}
             >
               <Text style={styles.techKey}>{FA.player.country}</Text>
               <Text style={[styles.techVal, country && styles.techLink]}>
                 {country ? `${country.flag} ${country.nameFa}` : currentStation.country || '—'}
               </Text>
             </Pressable>
-            <View style={[styles.techRow, { flexDirection: rtlRowDirection() }]}>
+            <View style={styles.techRow}>
               <Text style={styles.techKey}>{FA.player.codec}</Text>
               <Text style={styles.techVal}>{currentStation.codec || 'STREAM'}</Text>
             </View>
-            <View style={[styles.techRow, { flexDirection: rtlRowDirection() }]}>
+            <View style={styles.techRow}>
               <Text style={styles.techKey}>{FA.player.bitrate}</Text>
               <Text style={styles.techVal}>{bitrate || 'خودکار'}</Text>
             </View>
-            <View style={[styles.techRow, { flexDirection: rtlRowDirection() }]}>
+            <View style={styles.techRow}>
               <Text style={styles.techKey}>{FA.player.language}</Text>
               <Text style={styles.techVal}>{language || FA.common.unknownLanguage}</Text>
             </View>
             {hasValidHomepage ? (
               <Pressable
                 onPress={handleOpenHomepage}
-                style={[styles.techRow, { flexDirection: rtlRowDirection() }]}
+                style={styles.techRow}
               >
                 <Text style={styles.techKey}>{FA.player.homepage}</Text>
                 <Text style={[styles.techVal, styles.techLink]}>{FA.player.openWebsite}</Text>
@@ -377,18 +377,19 @@ export default function NowPlayingScreen() {
         animationType="slide"
         onRequestClose={() => setShowQueueModal(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, RTL_CONTAINER_STYLE]}>
           <View
             style={[
               styles.queueSheet,
+              RTL_CONTAINER_STYLE,
               {
                 backgroundColor: palette.background,
                 paddingBottom: Math.max(insets.bottom + 16, 24),
               },
             ]}
           >
-            <View style={[styles.queueHeader, { flexDirection: rtlRowDirection() }]}>
-              <Text style={[styles.queueTitle, { textAlign: rtlTextAlign() }]}>
+            <View style={styles.queueHeader}>
+              <Text style={[styles.queueTitle, rtlTextStyle()]}>
                 {FA.player.queueTitle} ({toPersianDigits(queue.length)})
               </Text>
               <Pressable
@@ -459,6 +460,7 @@ const styles = StyleSheet.create({
     opacity: 0.72,
   },
   topBar: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
@@ -599,6 +601,7 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
   },
   techRow: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 2,
@@ -637,6 +640,7 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.md,
   },
   queueHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,

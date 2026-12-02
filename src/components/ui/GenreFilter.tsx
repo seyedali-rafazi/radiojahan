@@ -2,7 +2,7 @@ import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text } from 'react-native';
 import { COLORS, FONTS, RADIUS, SPACING } from '@/constants/theme';
 import { GENRE_CATEGORIES, GenreCategoryId } from '@/localization/fa';
-import { isNativeRTL } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE } from '@/utils/rtl';
 
 interface GenreFilterProps {
   selected: GenreCategoryId;
@@ -13,17 +13,14 @@ export const GenreFilter: React.FC<GenreFilterProps> = React.memo(function Genre
   selected,
   onSelect,
 }) {
-  const nativeRtl = isNativeRTL();
-
   return (
     <FlatList
       data={GENRE_CATEGORIES}
       keyExtractor={(item) => item.id}
       horizontal
-      inverted={!nativeRtl}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}
-      style={styles.scroll}
+      style={[styles.scroll, RTL_CONTAINER_STYLE]}
       renderItem={({ item: cat }) => {
         const active = cat.id === selected;
         return (

@@ -138,6 +138,7 @@ export default function SplashRoute() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    direction: 'rtl',
     backgroundColor: COLORS.background,
     justifyContent: 'space-between',
     alignItems: 'center',

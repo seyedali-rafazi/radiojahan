@@ -5,7 +5,7 @@ import { COLORS, FONTS, RADIUS, SPACING } from '@/constants/theme';
 import { StationArtwork } from '@/components/ui/StationArtwork';
 import { getCountryByCode } from '@/features/countries/data/countries';
 import { RadioStation } from '@/types/radio';
-import { rtlRowDirection } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE } from '@/utils/rtl';
 
 interface StationCardProps {
   station: RadioStation;
@@ -37,7 +37,7 @@ export const StationCard: React.FC<StationCardProps> = React.memo(function Stati
           pressed && styles.pressed,
         ]}
       >
-        <View style={[styles.topRow, { flexDirection: rtlRowDirection() }]}>
+        <View style={[styles.topRow, RTL_CONTAINER_STYLE]}>
           <Pressable onPress={onToggleFavorite} hitSlop={8} style={styles.heartBtn}>
             <Ionicons
               name={isFavorite ? 'heart' : 'heart-outline'}
@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22, 139, 255, 0.14)',
   },
   topRow: {
+    flexDirection: 'row',
     width: '100%',
     justifyContent: 'space-between',
     alignItems: 'center',

@@ -31,7 +31,7 @@ import { FA } from '@/localization/fa';
 import { useAppStore } from '@/store/useAppStore';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { RadioStation } from '@/types/radio';
-import { isNativeRTL, rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlTextStyle } from '@/utils/rtl';
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -121,7 +121,7 @@ export default function ExploreScreen() {
         {isOffline ? <OfflineBanner /> : null}
 
         {/* Top Header matching Explore reference */}
-        <View style={[styles.header, { flexDirection: rtlRowDirection() }]}>
+        <View style={styles.header}>
           <Pressable
             onPress={() => router.push('/map')}
             hitSlop={8}
@@ -218,10 +218,10 @@ export default function ExploreScreen() {
 
         {/* Popular Global Stations Section */}
         <View style={styles.popularSection}>
-          <View style={[styles.sectionHeader, { flexDirection: rtlRowDirection() }]}>
-            <View style={[styles.sectionTitleRow, { flexDirection: rtlRowDirection() }]}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionTitleRow}>
               <Ionicons name="star" size={14} color={COLORS.neonBlue} />
-              <Text style={[styles.sectionTitle, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.sectionTitle, rtlTextStyle()]}>
                 {FA.explore.popularStations}
               </Text>
             </View>
@@ -229,7 +229,7 @@ export default function ExploreScreen() {
             <Pressable
               onPress={() => router.navigate('/favorites')}
               hitSlop={8}
-              style={[styles.favShortcut, { flexDirection: rtlRowDirection() }]}
+              style={styles.favShortcut}
             >
               <Ionicons name="heart" size={13} color={COLORS.neonBlue} />
               <Text style={styles.favShortcutText}>{FA.nav.favorites}</Text>
@@ -253,8 +253,8 @@ export default function ExploreScreen() {
               data={popularStations}
               keyExtractor={(item) => item.stationuuid}
               horizontal
-              inverted={!isNativeRTL()}
               showsHorizontalScrollIndicator={false}
+              style={RTL_CONTAINER_STYLE}
               contentContainerStyle={styles.popularList}
               renderItem={({ item }) => {
                 const isCurrent = currentStation?.stationuuid === item.stationuuid;
@@ -286,6 +286,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   header: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   },
   globeControls: {
     position: 'absolute',
-    right: SPACING.md,
+    start: SPACING.md,
     bottom: SPACING.sm,
     gap: SPACING.xs,
   },
@@ -357,12 +358,14 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
   },
   sectionHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
     marginBottom: SPACING.xs,
   },
   sectionTitleRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
@@ -372,6 +375,7 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   favShortcut: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,

@@ -9,7 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, RADIUS, SPACING } from '@/constants/theme';
 import { FA } from '@/localization/fa';
-import { rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlInputTextStyle, rtlTextStyle } from '@/utils/rtl';
 
 interface CountrySearchBarProps {
   value?: string;
@@ -36,12 +36,12 @@ export const CountrySearchBar: React.FC<CountrySearchBarProps> = ({
         onPress={onPress}
         style={({ pressed }) => [
           styles.container,
-          { flexDirection: rtlRowDirection() },
+          RTL_CONTAINER_STYLE,
           pressed && styles.pressed,
         ]}
       >
         <Ionicons name="search" size={18} color={COLORS.textSecondary} />
-        <Text style={[styles.placeholderText, { textAlign: rtlTextAlign() }]} numberOfLines={1}>
+        <Text style={[styles.placeholderText, rtlTextStyle()]} numberOfLines={1}>
           {placeholder}
         </Text>
       </Pressable>
@@ -49,7 +49,7 @@ export const CountrySearchBar: React.FC<CountrySearchBarProps> = ({
   }
 
   return (
-    <View style={[styles.container, { flexDirection: rtlRowDirection() }]}>
+    <View style={[styles.container, RTL_CONTAINER_STYLE]}>
       <Ionicons name="search" size={18} color={COLORS.textSecondary} />
       <TextInput
         value={value}
@@ -59,7 +59,7 @@ export const CountrySearchBar: React.FC<CountrySearchBarProps> = ({
         autoFocus={autoFocus}
         returnKeyType="search"
         autoCorrect={false}
-        style={[styles.input, { textAlign: rtlTextAlign() }]}
+        style={[styles.input, rtlInputTextStyle()]}
       />
       {value.length > 0 ? (
         <Pressable
@@ -76,6 +76,7 @@ export const CountrySearchBar: React.FC<CountrySearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
+    flexDirection: 'row',
     height: 44,
     borderRadius: RADIUS.pill,
     backgroundColor: 'rgba(13, 23, 41, 0.88)',

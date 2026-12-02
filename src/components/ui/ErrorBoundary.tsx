@@ -54,6 +54,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    direction: 'rtl',
     backgroundColor: COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',

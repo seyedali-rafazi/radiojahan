@@ -25,7 +25,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { AudioQualityPreference } from '@/types/radio';
 import { formatPersianNumber, toPersianDigits } from '@/utils/persian';
-import { rtlForwardIcon, rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { rtlForwardIcon, rtlTextStyle } from '@/utils/rtl';
 
 interface SettingRowProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -52,7 +52,6 @@ const SettingRow: React.FC<SettingRowProps> = ({
     <View
       style={[
         styles.row,
-        { flexDirection: rtlRowDirection() },
         !isLast && styles.rowBorder,
       ]}
     >
@@ -61,13 +60,13 @@ const SettingRow: React.FC<SettingRowProps> = ({
       </View>
 
       <View style={styles.rowTextCol}>
-        <Text style={[styles.rowTitle, { textAlign: rtlTextAlign() }]}>{title}</Text>
+        <Text style={[styles.rowTitle, rtlTextStyle()]}>{title}</Text>
         {subtitle ? (
-          <Text style={[styles.rowSubtitle, { textAlign: rtlTextAlign() }]}>{subtitle}</Text>
+          <Text style={[styles.rowSubtitle, rtlTextStyle()]}>{subtitle}</Text>
         ) : null}
       </View>
 
-      <View style={[styles.rowEnd, { flexDirection: rtlRowDirection() }]}>
+      <View style={styles.rowEnd}>
         {valueText ? <Text style={styles.rowValue}>{valueText}</Text> : null}
         {rightControl ?? null}
         {showChevron ? (
@@ -193,7 +192,7 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* General */}
-        <Text style={[styles.groupTitle, { textAlign: rtlTextAlign() }]}>
+        <Text style={[styles.groupTitle, rtlTextStyle()]}>
           {FA.settings.groups.general}
         </Text>
         <GlassPanel borderRadius={RADIUS.lg} style={styles.groupCard}>
@@ -213,7 +212,7 @@ export default function SettingsScreen() {
         </GlassPanel>
 
         {/* Audio */}
-        <Text style={[styles.groupTitle, { textAlign: rtlTextAlign() }]}>
+        <Text style={[styles.groupTitle, rtlTextStyle()]}>
           {FA.settings.groups.audio}
         </Text>
         <GlassPanel borderRadius={RADIUS.lg} style={styles.groupCard}>
@@ -251,7 +250,7 @@ export default function SettingsScreen() {
         </GlassPanel>
 
         {/* Storage */}
-        <Text style={[styles.groupTitle, { textAlign: rtlTextAlign() }]}>
+        <Text style={[styles.groupTitle, rtlTextStyle()]}>
           {FA.settings.groups.storage}
         </Text>
         <GlassPanel borderRadius={RADIUS.lg} style={styles.groupCard}>
@@ -271,7 +270,7 @@ export default function SettingsScreen() {
         </GlassPanel>
 
         {/* About */}
-        <Text style={[styles.groupTitle, { textAlign: rtlTextAlign() }]}>
+        <Text style={[styles.groupTitle, rtlTextStyle()]}>
           {FA.settings.groups.about}
         </Text>
         <GlassPanel borderRadius={RADIUS.lg} style={styles.groupCard}>
@@ -289,6 +288,7 @@ export default function SettingsScreen() {
           <SettingRow
             icon="mail-outline"
             title={FA.settings.contactUs}
+            subtitle={FA.about.contactEmail}
             showChevron
             onPress={handleContactUs}
             isLast
@@ -329,6 +329,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   row: {
+    flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: 14,
@@ -364,6 +365,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   rowEnd: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },

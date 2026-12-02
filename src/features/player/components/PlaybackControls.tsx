@@ -216,6 +216,7 @@ const styles = StyleSheet.create({
   },
   primaryRow: {
     flexDirection: 'row',
+    direction: 'ltr',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 34,

@@ -27,6 +27,50 @@ interface PlayerStoreState {
   setSleepTimer: (minutes: number | null) => void;
 }
 
+function buildEffectiveQueue(
+  station: RadioStation,
+  providedQueue: RadioStation[] | undefined,
+  existingQueue: RadioStation[]
+): RadioStation[] {
+  const dedupe = (items: RadioStation[]) => {
+    const seen = new Set<string>();
+    const result: RadioStation[] = [];
+    for (const item of items) {
+      if (!seen.has(item.stationuuid)) {
+        seen.add(item.stationuuid);
+        result.push(item);
+      }
+    }
+    return result;
+  };
+
+  let base: RadioStation[];
+  if (providedQueue && providedQueue.length > 0) {
+    base = providedQueue.some((s) => s.stationuuid === station.stationuuid)
+      ? providedQueue
+      : [station, ...providedQueue];
+  } else if (existingQueue.some((s) => s.stationuuid === station.stationuuid)) {
+    base = existingQueue;
+  } else {
+    base = [station, ...existingQueue.slice(0, 29)];
+  }
+
+  let list = dedupe(base);
+
+  // If the current context only had 1 station, enrich with favorites/recent stations
+  // so lock-screen, Bluetooth headset, and car steering wheel Next/Prev buttons stay usable.
+  if (list.length <= 1) {
+    const appState = useAppStore.getState();
+    list = dedupe([
+      ...list,
+      ...appState.favorites,
+      ...appState.recentStations,
+    ]).slice(0, 30);
+  }
+
+  return list;
+}
+
 export const usePlayerStore = create<PlayerStoreState>((set, get) => {
   const checkSleepTimerExpired = () => {
     const { sleepTimerEndsAt } = get();
@@ -35,8 +79,21 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => {
     }
   };
 
-  // Wire real engine status events into Zustand
-  audioEngine.setListener(({ playbackState, errorMessage, refreshedStation }) => {
+  // Wire real engine status & hardware track-change events into Zustand
+  audioEngine.setListener(({ playbackState, errorMessage, refreshedStation, activeStation }) => {
+    if (activeStation) {
+      const prevUuid = get().currentStation?.stationuuid;
+      set({
+        currentStation: activeStation,
+        playbackState,
+        errorMessage,
+      });
+      if (prevUuid !== activeStation.stationuuid) {
+        useAppStore.getState().addRecentStation(activeStation).catch(() => {});
+      }
+      return;
+    }
+
     if (refreshedStation) {
       set((state) => ({
         playbackState,
@@ -76,12 +133,7 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => {
     sleepTimerEndsAt: null,
 
     playStation: async (station, queue) => {
-      const nextQueue =
-        queue && queue.length > 0
-          ? queue
-          : get().queue.some((s) => s.stationuuid === station.stationuuid)
-            ? get().queue
-            : [station, ...get().queue.slice(0, 29)];
+      const nextQueue = buildEffectiveQueue(station, queue, get().queue);
 
       set({
         currentStation: station,
@@ -93,7 +145,7 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => {
       // Record in SQLite recently played
       useAppStore.getState().addRecentStation(station).catch(() => {});
 
-      await audioEngine.playStation(station);
+      await audioEngine.playStation(station, nextQueue);
     },
 
     togglePlayPause: async () => {
@@ -148,6 +200,10 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => {
     playNext: async () => {
       const { currentStation, queue } = get();
       if (!currentStation || queue.length <= 1) return;
+
+      const handledNatively = await audioEngine.playNext();
+      if (handledNatively) return;
+
       const idx = queue.findIndex((s) => s.stationuuid === currentStation.stationuuid);
       const nextIdx = idx >= 0 ? (idx + 1) % queue.length : 0;
       const nextStation = queue[nextIdx];
@@ -159,6 +215,10 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => {
     playPrevious: async () => {
       const { currentStation, queue } = get();
       if (!currentStation || queue.length <= 1) return;
+
+      const handledNatively = await audioEngine.playPrevious();
+      if (handledNatively) return;
+
       const idx = queue.findIndex((s) => s.stationuuid === currentStation.stationuuid);
       const prevIdx = idx >= 0 ? (idx - 1 + queue.length) % queue.length : 0;
       const prevStation = queue[prevIdx];

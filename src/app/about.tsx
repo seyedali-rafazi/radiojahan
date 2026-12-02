@@ -21,7 +21,7 @@ import { RadioTowerLogo } from '@/components/ui/RadioTowerLogo';
 import { FA } from '@/localization/fa';
 import { useAppStore } from '@/store/useAppStore';
 import { toPersianDigits } from '@/utils/persian';
-import { rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlTextStyle } from '@/utils/rtl';
 
  
 const EARTH_HORIZON_IMAGE = require('../../assets/images/earth-horizon.jpg');
@@ -42,7 +42,7 @@ export default function AboutScreen() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.background }]}>
+    <View style={[styles.root, RTL_CONTAINER_STYLE, { backgroundColor: palette.background }]}>
       {/* Realistic Earth horizon curving along the bottom edge */}
       <Image
         source={EARTH_HORIZON_IMAGE}
@@ -86,35 +86,35 @@ export default function AboutScreen() {
         </View>
 
         <GlassPanel borderRadius={RADIUS.lg} style={styles.card}>
-          <Text style={[styles.description, { textAlign: rtlTextAlign() }]}>
+          <Text style={[styles.description, rtlTextStyle()]}>
             {FA.about.description}
           </Text>
 
           <View style={styles.divider} />
 
-          <View style={[styles.infoRow, { flexDirection: rtlRowDirection() }]}>
+          <View style={styles.infoRow}>
             <View style={styles.infoIcon}>
               <Ionicons name="code-working-outline" size={18} color={COLORS.neonBlue} />
             </View>
             <View style={styles.infoTextCol}>
-              <Text style={[styles.infoLabel, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.infoLabel, rtlTextStyle()]}>
                 {FA.about.developerLabel}
               </Text>
-              <Text style={[styles.infoVal, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.infoVal, rtlTextStyle()]}>
                 {FA.about.developerValue}
               </Text>
             </View>
           </View>
 
-          <View style={[styles.infoRow, { flexDirection: rtlRowDirection() }]}>
+          <View style={styles.infoRow}>
             <View style={styles.infoIcon}>
               <Ionicons name="earth-outline" size={18} color={COLORS.neonBlue} />
             </View>
             <View style={styles.infoTextCol}>
-              <Text style={[styles.infoLabel, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.infoLabel, rtlTextStyle()]}>
                 {FA.about.dataSourceLabel}
               </Text>
-              <Text style={[styles.infoVal, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.infoVal, rtlTextStyle()]}>
                 {FA.about.dataSourceValue}
               </Text>
             </View>
@@ -124,7 +124,6 @@ export default function AboutScreen() {
             onPress={handleContact}
             style={({ pressed }) => [
               styles.infoRow,
-              { flexDirection: rtlRowDirection() },
               pressed && styles.pressed,
             ]}
           >
@@ -132,10 +131,10 @@ export default function AboutScreen() {
               <Ionicons name="mail-outline" size={18} color={COLORS.neonBlue} />
             </View>
             <View style={styles.infoTextCol}>
-              <Text style={[styles.infoLabel, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.infoLabel, rtlTextStyle()]}>
                 {FA.about.contactLabel}
               </Text>
-              <Text style={[styles.infoValLink, { textAlign: rtlTextAlign() }]}>
+              <Text style={[styles.infoValLink, rtlTextStyle()]}>
                 {FA.about.contactEmail}
               </Text>
             </View>
@@ -224,6 +223,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.borderSubtle,
   },
   infoRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },

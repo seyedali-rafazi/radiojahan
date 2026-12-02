@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { COLORS, FONTS, LAYOUT, RADIUS, SPACING } from '@/constants/theme';
 import { GlassPanel } from '@/components/ui/GlassPanel';
 import { FA } from '@/localization/fa';
-import { rtlRowDirection } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE } from '@/utils/rtl';
 
 export type MainTabKey = 'explore' | 'favorites' | 'recent' | 'settings';
 
@@ -34,9 +34,9 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.outer, RTL_CONTAINER_STYLE, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <GlassPanel borderRadius={RADIUS.xl} style={styles.bar}>
-        <View style={[styles.row, { flexDirection: rtlRowDirection() }]}>
+        <View style={styles.row}>
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.key;
             return (
@@ -82,6 +82,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: 6,

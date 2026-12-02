@@ -122,7 +122,8 @@ export const EarthGlobe = React.memo(
           showMarkerLabel,
         });
         setHtml(built);
-      } catch {
+      } catch (err) {
+        console.warn('[EarthGlobe] Failed to prepare globe HTML:', err);
         setErrorText('بارگذاری کره زمین با خطا مواجه شد.');
       }
     }, [initialZoom, showMarkerLabel]);

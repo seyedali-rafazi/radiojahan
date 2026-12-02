@@ -84,6 +84,7 @@ export const CosmicBackground: React.FC<CosmicBackgroundProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    direction: 'rtl',
   },
   topGlow: {
     position: 'absolute',

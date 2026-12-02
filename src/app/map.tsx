@@ -176,8 +176,8 @@ const styles = StyleSheet.create({
   },
   sideControls: {
     position: 'absolute',
-    right: SPACING.md,
-    bottom: 130,
+    start: SPACING.md,
+    bottom: 168,
     gap: SPACING.sm,
     zIndex: 10,
   },

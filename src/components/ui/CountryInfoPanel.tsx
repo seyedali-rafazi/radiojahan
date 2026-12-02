@@ -9,7 +9,7 @@ import { GlassPanel } from '@/components/ui/GlassPanel';
 import { getCountryByCode } from '@/features/countries/data/countries';
 import { FA } from '@/localization/fa';
 import { formatPersianNumber } from '@/utils/persian';
-import { rtlForwardIcon, rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlForwardIcon, rtlTextStyle } from '@/utils/rtl';
 
 interface CountryInfoPanelProps {
   countryCode: string;
@@ -32,50 +32,68 @@ export const CountryInfoPanel: React.FC<CountryInfoPanelProps> = ({
   const nameFa = country?.nameFa ?? countryCode;
 
   return (
-    <Animated.View entering={FadeInDown.duration(260)} key={countryCode}>
+    <Animated.View entering={FadeInDown.duration(260)} key={countryCode} style={RTL_CONTAINER_STYLE}>
       <GlassPanel highlighted borderRadius={RADIUS.lg} style={styles.panel}>
-        <View style={[styles.row, { flexDirection: rtlRowDirection() }]}>
+        {/* Top info row: Flag on right, country name & station count in middle, region pill on left */}
+        <View style={styles.topRow}>
           <CountryFlag code={countryCode} size="lg" />
 
           <View style={styles.infoCol}>
-            <Text style={[styles.countryName, { textAlign: rtlTextAlign() }]} numberOfLines={1}>
+            <Text style={[styles.countryName, rtlTextStyle()]} numberOfLines={1}>
               {nameFa}
             </Text>
-            <View style={[styles.countRow, { flexDirection: rtlRowDirection() }]}>
-              <Ionicons name="radio" size={12} color={COLORS.neonBlue} />
+
+            <View style={styles.countRow}>
+              <Ionicons name="radio" size={13} color={COLORS.neonBlue} />
               {isLoadingCount ? (
-                <ActivityIndicator size="small" color={COLORS.neonBlue} style={{ transform: [{ scale: 0.7 }] }} />
+                <ActivityIndicator
+                  size="small"
+                  color={COLORS.neonBlue}
+                  style={styles.spinner}
+                />
               ) : typeof stationCount === 'number' ? (
-                <Text style={styles.countText}>
+                <Text style={[styles.countText, rtlTextStyle()]} numberOfLines={1}>
                   {`${formatPersianNumber(stationCount)} ${FA.common.stationsUnit}`}
                 </Text>
               ) : isCountError && onRetryCount ? (
-                <Pressable onPress={onRetryCount} hitSlop={6}>
-                  <Text style={[styles.countText, styles.countErrorText]}>
+                <Pressable onPress={onRetryCount} hitSlop={6} style={styles.countPress}>
+                  <Text style={[styles.countText, styles.countErrorText, rtlTextStyle()]} numberOfLines={1}>
                     {FA.common.stationCountError}
                   </Text>
                 </Pressable>
               ) : (
-                <Text style={styles.countText}>{FA.common.stationCountLoading}</Text>
+                <Text style={[styles.countText, rtlTextStyle()]} numberOfLines={1}>
+                  {FA.common.stationCountLoading}
+                </Text>
               )}
             </View>
           </View>
 
-          <Pressable
-            onPress={onViewStations}
-            style={({ pressed }) => [styles.ctaWrap, pressed && styles.pressed]}
-          >
-            <LinearGradient
-              colors={[COLORS.neonBlue, COLORS.primary]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.ctaBtn, { flexDirection: rtlRowDirection() }]}
-            >
-              <Text style={styles.ctaText}>{FA.explore.viewStations}</Text>
-              <Ionicons name={rtlForwardIcon()} size={15} color={COLORS.textPrimary} />
-            </LinearGradient>
-          </Pressable>
+          {country?.regionFa ? (
+            <View style={styles.regionBadge}>
+              <Text style={styles.regionText} numberOfLines={1}>
+                {country.regionFa}
+              </Text>
+            </View>
+          ) : null}
         </View>
+
+        {/* Full-width RTL CTA button below — zero crowding or overlap on any screen size */}
+        <Pressable
+          onPress={onViewStations}
+          style={({ pressed }) => [styles.ctaWrap, pressed && styles.pressed]}
+        >
+          <LinearGradient
+            colors={[COLORS.neonBlue, COLORS.primary]}
+            start={{ x: 1, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.ctaBtn}
+          >
+            <Ionicons name="radio-outline" size={16} color={COLORS.textPrimary} />
+            <Text style={styles.ctaText}>{FA.explore.viewStations}</Text>
+            <Ionicons name={rtlForwardIcon()} size={16} color={COLORS.textPrimary} />
+          </LinearGradient>
+        </Pressable>
       </GlassPanel>
     </Animated.View>
   );
@@ -84,52 +102,82 @@ export const CountryInfoPanel: React.FC<CountryInfoPanelProps> = ({
 const styles = StyleSheet.create({
   panel: {
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
+    paddingVertical: SPACING.sm + 2,
+    gap: SPACING.sm,
+    direction: 'rtl',
   },
-  row: {
+  topRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
   infoCol: {
     flex: 1,
-    gap: 2,
+    minWidth: 0,
+    gap: 3,
   },
   countryName: {
     fontFamily: FONTS.bold,
-    fontSize: 16,
+    fontSize: 16.5,
     color: COLORS.textPrimary,
   },
   countRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
+  },
+  countPress: {
+    flexShrink: 1,
+  },
+  spinner: {
+    transform: [{ scale: 0.72 }],
   },
   countText: {
+    flexShrink: 1,
     fontFamily: FONTS.medium,
-    fontSize: 12,
+    fontSize: 12.5,
     color: COLORS.textSecondary,
   },
   countErrorText: {
     color: COLORS.warning,
   },
+  regionBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(22, 139, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(39, 200, 255, 0.28)',
+    maxWidth: 96,
+  },
+  regionText: {
+    fontFamily: FONTS.medium,
+    fontSize: 11,
+    color: COLORS.neonBlue,
+    textAlign: 'center',
+  },
   ctaWrap: {
+    width: '100%',
     borderRadius: RADIUS.pill,
     ...SHADOWS.glowBlue,
   },
   ctaBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    flexDirection: 'row',
+    width: '100%',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 11,
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 7,
   },
   ctaText: {
     fontFamily: FONTS.bold,
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: COLORS.textPrimary,
   },
   pressed: {
     opacity: 0.85,
-    transform: [{ scale: 0.97 }],
+    transform: [{ scale: 0.98 }],
   },
 });

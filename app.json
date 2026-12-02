@@ -10,7 +10,7 @@
     "backgroundColor": "#050914",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.radiojahan.app",
+      "bundleIdentifier": "ir.rafazi.radiojahan",
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
@@ -22,7 +22,7 @@
       }
     },
     "android": {
-      "package": "com.radiojahan.app",
+      "package": "ir.rafazi.radiojahan",
       "adaptiveIcon": {
         "backgroundColor": "#050914",
         "foregroundImage": "./assets/adaptive-icon.png"

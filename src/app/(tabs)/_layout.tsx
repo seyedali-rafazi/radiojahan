@@ -32,7 +32,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         lazy: false, // Keeps Explore WebView alive across tab switches!
-        sceneStyle: { backgroundColor: COLORS.background },
+        sceneStyle: { backgroundColor: COLORS.background, direction: 'rtl' },
       }}
     >
       <Tabs.Screen name="explore" />
@@ -49,5 +49,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    direction: 'rtl',
   },
 });

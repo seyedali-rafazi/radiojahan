@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, SPACING } from '@/constants/theme';
-import { rtlBackIcon, rtlRowDirection } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlBackIcon } from '@/utils/rtl';
 
 interface AppHeaderProps {
   title: string;
@@ -22,7 +22,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   endSlot,
 }) => {
   return (
-    <View style={[styles.container, { flexDirection: rtlRowDirection() }]}>
+    <View style={[styles.container, RTL_CONTAINER_STYLE]}>
       <View style={styles.sideSlot}>
         {showBack && onBack ? (
           <Pressable
@@ -55,6 +55,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,

@@ -303,7 +303,16 @@ export function buildGlobeHtml(params: BuildGlobeHtmlParams): string {
               resolve(new ArrayBuffer(0));
               return;
             }
-            blob.arrayBuffer().then(resolve).catch(function () { resolve(new ArrayBuffer(0)); });
+            if (typeof blob.arrayBuffer === 'function') {
+              blob.arrayBuffer().then(resolve).catch(function () { resolve(new ArrayBuffer(0)); });
+            } else {
+              var reader = new FileReader();
+              reader.onloadend = function () {
+                resolve(reader.result instanceof ArrayBuffer ? reader.result : new ArrayBuffer(0));
+              };
+              reader.onerror = function () { resolve(new ArrayBuffer(0)); };
+              reader.readAsArrayBuffer(blob);
+            }
           }, 'image/jpeg', 0.88);
         });
       }

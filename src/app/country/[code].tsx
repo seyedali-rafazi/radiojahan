@@ -18,6 +18,7 @@ import { COLORS, FONTS, LAYOUT, RADIUS, SPACING } from '@/constants/theme';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { CosmicBackground } from '@/components/ui/CosmicBackground';
 import { CountryFlag } from '@/components/ui/CountryFlag';
+import { CountryPickerModal } from '@/components/ui/CountryPickerModal';
 import { CountrySearchBar } from '@/components/ui/CountrySearchBar';
 import { GenreFilter } from '@/components/ui/GenreFilter';
 import {
@@ -27,7 +28,7 @@ import {
   OfflineBanner,
 } from '@/components/ui/StateViews';
 import { StationListItem } from '@/components/ui/StationListItem';
-import { getCountryByCode } from '@/features/countries/data/countries';
+import { CountryItem, getCountryByCode } from '@/features/countries/data/countries';
 import { MiniPlayer } from '@/features/player/components/MiniPlayer';
 import {
   useCountryStationCounts,
@@ -39,11 +40,9 @@ import { useAppStore } from '@/store/useAppStore';
 import { usePlayerStore } from '@/store/usePlayerStore';
 import { RadioStation, StationSortOption } from '@/types/radio';
 import { formatPersianNumber, toPersianDigits } from '@/utils/persian';
-import { rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlTextStyle } from '@/utils/rtl';
 
- 
 const EARTH_HORIZON_IMAGE = require('../../../assets/images/earth-horizon.jpg');
- 
 
 const SORT_OPTIONS: { id: StationSortOption; label: string }[] = [
   { id: 'votes', label: FA.common.sortPopular },
@@ -63,10 +62,12 @@ export default function CountryStationsScreen() {
   const [sort, setSort] = useState<StationSortOption>('votes');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [showCountryPicker, setShowCountryPicker] = useState(false);
 
   const favoriteIds = useAppStore((s) => s.favoriteIds);
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const selectCountry = useAppStore((s) => s.selectCountry);
+  const addRecentCountrySearch = useAppStore((s) => s.addRecentCountrySearch);
   const isOffline = useAppStore((s) => s.isOffline);
 
   const currentStation = usePlayerStore((s) => s.currentStation);
@@ -169,6 +170,22 @@ export default function CountryStationsScreen() {
     }
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
+  const handleSelectCountry = (chosen: CountryItem) => {
+    setShowCountryPicker(false);
+    if (chosen.code === countryCode) return;
+    selectCountry(chosen.code, true);
+    void addRecentCountrySearch(chosen.code);
+    setSelectedGenre('all');
+    setSearchInput('');
+    setDebouncedSearch('');
+    router.replace(`/country/${chosen.code}`);
+  };
+
+  const handleOpenPicker = () => {
+    Haptics.selectionAsync().catch(() => {});
+    setShowCountryPicker(true);
+  };
+
   const titleText = `${FA.country.titlePrefix} ${country?.nameFa ?? countryCode}`;
   const bottomSpace =
     Math.max(insets.bottom, 12) + (currentStation ? LAYOUT.miniPlayerHeight + SPACING.md : 12);
@@ -181,7 +198,16 @@ export default function CountryStationsScreen() {
           title={titleText}
           showBack
           onBack={() => router.back()}
-          endSlot={<CountryFlag code={countryCode} size="sm" />}
+          endSlot={
+            <Pressable
+              onPress={handleOpenPicker}
+              hitSlop={8}
+              style={({ pressed }) => [styles.headerCountryBtn, pressed && styles.pressed]}
+              accessibilityLabel={FA.country.changeCountry}
+            >
+              <CountryFlag code={countryCode} size="sm" />
+            </Pressable>
+          }
         />
       </View>
 
@@ -201,45 +227,57 @@ export default function CountryStationsScreen() {
           />
         }
         ListHeaderComponent={
-          <View style={styles.headerBlock}>
-            {/* Atmospheric Country Hero Banner matching Screen 3 reference */}
+          <View style={[styles.headerBlock, RTL_CONTAINER_STYLE]}>
+            {/* Atmospheric Country Hero Banner */}
             <View style={styles.heroCard}>
               <Image source={EARTH_HORIZON_IMAGE} style={styles.heroImage} resizeMode="cover" />
               <LinearGradient
-                colors={['rgba(5, 9, 20, 0.25)', 'rgba(8, 15, 29, 0.65)', 'rgba(5, 9, 20, 0.96)']}
+                colors={['rgba(5, 9, 20, 0.25)', 'rgba(8, 15, 29, 0.68)', 'rgba(5, 9, 20, 0.96)']}
                 locations={[0, 0.55, 1]}
                 style={StyleSheet.absoluteFill}
               />
 
               <View style={styles.heroInner}>
-                <View style={[styles.heroTopRow, { flexDirection: rtlRowDirection() }]}>
-                  <View style={styles.regionPill}>
-                    <Ionicons name="location-outline" size={12} color={COLORS.neonBlue} />
-                    <Text style={styles.regionText}>
-                      {country?.regionFa ?? 'جهان'} • {countryCode}
-                    </Text>
+                <View style={styles.heroTopRow}>
+                  <View style={styles.heroBadgesRow}>
+                    <View style={styles.regionPill}>
+                      <Ionicons name="location-outline" size={12} color={COLORS.neonBlue} />
+                      <Text style={styles.regionText}>
+                        {country?.regionFa ?? 'جهان'} • {countryCode}
+                      </Text>
+                    </View>
+
+                    {isFromCache ? (
+                      <View style={styles.cachePill}>
+                        <Text style={styles.cachePillText}>نسخه آفلاین</Text>
+                      </View>
+                    ) : null}
                   </View>
 
-                  {isFromCache ? (
-                    <View style={styles.cachePill}>
-                      <Text style={styles.cachePillText}>نسخه آفلاین</Text>
-                    </View>
-                  ) : null}
+                  <Pressable
+                    onPress={handleOpenPicker}
+                    hitSlop={6}
+                    style={({ pressed }) => [styles.changeCountryBtn, pressed && styles.pressed]}
+                  >
+                    <Ionicons name="earth-outline" size={14} color={COLORS.neonBlue} />
+                    <Text style={styles.changeCountryText}>{FA.country.changeCountry}</Text>
+                    <Ionicons name="chevron-down" size={13} color={COLORS.neonBlue} />
+                  </Pressable>
                 </View>
 
-                <View style={[styles.heroBottomRow, { flexDirection: rtlRowDirection() }]}>
+                <View style={styles.heroBottomRow}>
                   <CountryFlag code={countryCode} size="lg" />
                   <View style={styles.heroTitles}>
-                    <Text style={[styles.heroCountryName, { textAlign: rtlTextAlign() }]}>
+                    <Text style={[styles.heroCountryName, rtlTextStyle()]} numberOfLines={1}>
                       {country?.nameFa ?? countryCode}
                     </Text>
-                    <View style={[styles.heroCountRow, { flexDirection: rtlRowDirection() }]}>
+                    <View style={styles.heroCountRow}>
                       <Ionicons name="radio" size={13} color={COLORS.neonBlue} />
-                      <Text style={styles.heroCountText}>
+                      <Text style={[styles.heroCountText, rtlTextStyle()]} numberOfLines={1}>
                         {formatPersianNumber(displayCount)} {FA.common.stationsUnit}
                       </Text>
                       {country ? (
-                        <Text style={styles.heroCoords}>
+                        <Text style={styles.heroCoords} numberOfLines={1}>
                           • {toPersianDigits(country.lat.toFixed(1))}°,{' '}
                           {toPersianDigits(country.lng.toFixed(1))}°
                         </Text>
@@ -259,7 +297,7 @@ export default function CountryStationsScreen() {
                 placeholder={FA.country.searchStationsPlaceholder}
               />
 
-              <View style={[styles.sortRow, { flexDirection: rtlRowDirection() }]}>
+              <View style={styles.sortRow}>
                 {SORT_OPTIONS.map((opt) => {
                   const active = sort === opt.id;
                   return (
@@ -353,11 +391,26 @@ export default function CountryStationsScreen() {
           <MiniPlayer />
         </View>
       ) : null}
+
+      <CountryPickerModal
+        visible={showCountryPicker}
+        selectedCountryCode={countryCode}
+        countsMap={countsMap}
+        onSelectCountry={handleSelectCountry}
+        onClose={() => setShowCountryPicker(false)}
+      />
     </CosmicBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  headerCountryBtn: {
+    padding: 4,
+    borderRadius: RADIUS.sm,
+    backgroundColor: 'rgba(13, 23, 41, 0.72)',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+  },
   listContent: {
     flexGrow: 1,
   },
@@ -366,7 +419,7 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     marginHorizontal: SPACING.md,
-    height: 152,
+    height: 158,
     borderRadius: RADIUS.lg,
     overflow: 'hidden',
     borderWidth: 1,
@@ -388,8 +441,16 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   heroTopRow: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.xs,
+  },
+  heroBadgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 1,
   },
   regionPill: {
     flexDirection: 'row',
@@ -398,7 +459,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(10, 20, 38, 0.78)',
+    backgroundColor: 'rgba(10, 20, 38, 0.82)',
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
@@ -408,7 +469,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   cachePill: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.pill,
     backgroundColor: 'rgba(245, 158, 11, 0.2)',
@@ -420,12 +481,30 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     color: '#FDE68A',
   },
+  changeCountryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(12, 31, 61, 0.9)',
+    borderWidth: 1,
+    borderColor: COLORS.borderActive,
+  },
+  changeCountryText: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 11.5,
+    color: COLORS.neonBlue,
+  },
   heroBottomRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
   heroTitles: {
     flex: 1,
+    minWidth: 0,
     gap: 3,
   },
   heroCountryName: {
@@ -434,10 +513,13 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
   heroCountRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexWrap: 'nowrap',
   },
   heroCountText: {
+    flexShrink: 1,
     fontFamily: FONTS.semiBold,
     fontSize: 12.5,
     color: COLORS.neonBlue,
@@ -452,13 +534,14 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
   },
   sortRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.xs,
     marginTop: 2,
   },
   sortChip: {
-    paddingHorizontal: 11,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: RADIUS.pill,
     backgroundColor: 'rgba(13, 23, 41, 0.85)',
     borderWidth: 1,
@@ -492,5 +575,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    direction: 'rtl',
+  },
+  pressed: {
+    opacity: 0.78,
+    transform: [{ scale: 0.96 }],
   },
 });

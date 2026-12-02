@@ -10,7 +10,7 @@ import {
   formatStationGenre,
   formatStationLanguage,
 } from '@/utils/persian';
-import { rtlRowDirection, rtlTextAlign } from '@/utils/rtl';
+import { RTL_CONTAINER_STYLE, rtlTextStyle } from '@/utils/rtl';
 
 interface StationListItemProps {
   station: RadioStation;
@@ -60,7 +60,7 @@ export const StationListItem: React.FC<StationListItemProps> = React.memo(
         onPress={onPress}
         style={({ pressed }) => [
           styles.row,
-          { flexDirection: rtlRowDirection() },
+          RTL_CONTAINER_STYLE,
           isCurrent && styles.activeRow,
           pressed && styles.pressed,
         ]}
@@ -69,14 +69,14 @@ export const StationListItem: React.FC<StationListItemProps> = React.memo(
 
         <View style={styles.content}>
           <Text
-            style={[styles.name, isCurrent && styles.activeName, { textAlign: rtlTextAlign() }]}
+            style={[styles.name, isCurrent && styles.activeName, rtlTextStyle()]}
             numberOfLines={1}
           >
             {station.name}
           </Text>
 
-          <View style={[styles.metaRow, { flexDirection: rtlRowDirection() }]}>
-            <Text style={[styles.subtitle, { textAlign: rtlTextAlign() }]} numberOfLines={1}>
+          <View style={styles.metaRow}>
+            <Text style={[styles.subtitle, rtlTextStyle()]} numberOfLines={1}>
               {secondaryLine}
             </Text>
             {bitrate ? (
@@ -87,7 +87,7 @@ export const StationListItem: React.FC<StationListItemProps> = React.memo(
           </View>
         </View>
 
-        <View style={[styles.actions, { flexDirection: rtlRowDirection() }]}>
+        <View style={styles.actions}>
           {onRemove ? (
             <Pressable
               onPress={onRemove}
@@ -131,6 +131,7 @@ export const StationListItem: React.FC<StationListItemProps> = React.memo(
 
 const styles = StyleSheet.create({
   row: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
     backgroundColor: COLORS.glass,
@@ -147,6 +148,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    minWidth: 0,
     gap: 3,
   },
   name: {
@@ -158,6 +160,7 @@ const styles = StyleSheet.create({
     color: COLORS.neonBlue,
   },
   metaRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
@@ -179,6 +182,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   actions: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },

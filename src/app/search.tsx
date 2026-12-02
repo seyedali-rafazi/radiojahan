@@ -35,10 +35,10 @@ import { usePlayerStore } from '@/store/usePlayerStore';
 import { RadioStation } from '@/types/radio';
 import { formatPersianNumber } from '@/utils/persian';
 import {
+  RTL_CONTAINER_STYLE,
   rtlBackIcon,
   rtlForwardIcon,
-  rtlRowDirection,
-  rtlTextAlign,
+  rtlTextStyle,
 } from '@/utils/rtl';
 
 type SearchMode = 'countries' | 'stations';
@@ -121,7 +121,7 @@ export default function CountrySearchScreen() {
         <View
           style={[
             styles.topBar,
-            { paddingTop: insets.top + SPACING.xs, flexDirection: rtlRowDirection() },
+            { paddingTop: insets.top + SPACING.xs },
           ]}
         >
           <Pressable
@@ -146,7 +146,7 @@ export default function CountrySearchScreen() {
         </View>
 
         {/* Mode Switcher: Countries vs Global Stations */}
-        <View style={[styles.modeTabs, { flexDirection: rtlRowDirection() }]}>
+        <View style={styles.modeTabs}>
           <Pressable
             onPress={() => {
               Haptics.selectionAsync().catch(() => {});
@@ -187,12 +187,13 @@ export default function CountrySearchScreen() {
             {/* Recent Country Searches */}
             {query.trim().length === 0 && recentCountries.length > 0 ? (
               <View style={styles.recentSection}>
-                <Text style={[styles.sectionLabel, { textAlign: rtlTextAlign() }]}>
+                <Text style={[styles.sectionLabel, rtlTextStyle()]}>
                   {FA.search.recentSearches}
                 </Text>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
+                  style={RTL_CONTAINER_STYLE}
                   contentContainerStyle={styles.recentChips}
                 >
                   {recentCountries.map((item) => (
@@ -201,7 +202,6 @@ export default function CountrySearchScreen() {
                       onPress={() => handleSelectCountry(item)}
                       style={({ pressed }) => [
                         styles.recentChip,
-                        { flexDirection: rtlRowDirection() },
                         pressed && styles.pressed,
                       ]}
                     >
@@ -214,7 +214,7 @@ export default function CountrySearchScreen() {
             ) : null}
 
             <Text
-              style={[styles.sectionLabel, styles.resultsHeading, { textAlign: rtlTextAlign() }]}
+              style={[styles.sectionLabel, styles.resultsHeading, rtlTextStyle()]}
             >
               {query.trim().length > 0 ? FA.search.resultsHeading : FA.search.popularCountries}
             </Text>
@@ -232,17 +232,16 @@ export default function CountrySearchScreen() {
                     onPress={() => handleSelectCountry(item)}
                     style={({ pressed }) => [
                       styles.countryRow,
-                      { flexDirection: rtlRowDirection() },
                       pressed && styles.rowPressed,
                     ]}
                   >
                     <CountryFlag code={item.code} size="md" />
 
                     <View style={styles.countryInfo}>
-                      <Text style={[styles.countryName, { textAlign: rtlTextAlign() }]}>
+                      <Text style={[styles.countryName, rtlTextStyle()]}>
                         {item.nameFa}
                       </Text>
-                      <Text style={[styles.countrySub, { textAlign: rtlTextAlign() }]}>
+                      <Text style={[styles.countrySub, rtlTextStyle()]}>
                         {item.nameEn}
                         {typeof count === 'number'
                           ? ` • ${formatPersianNumber(count)} ${FA.common.stationsUnit}`
@@ -328,6 +327,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   topBar: {
+    flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.xs,
@@ -347,6 +347,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   modeTabs: {
+    flexDirection: 'row',
     marginHorizontal: SPACING.md,
     marginBottom: SPACING.sm,
     padding: 4,
@@ -398,6 +399,7 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.xs,
   },
   recentChip: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
@@ -420,6 +422,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   countryRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
     backgroundColor: COLORS.glass,
@@ -432,6 +435,7 @@ const styles = StyleSheet.create({
   },
   countryInfo: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   countryName: {
@@ -456,5 +460,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    direction: 'rtl',
   },
 });
