@@ -1,8 +1,26 @@
-# Radio Jahan (رادیو جهان)
+<p align="center">
+  <img src="./assets/icon.png" alt="Radio Jahan Logo" width="140" />
+</p>
 
-> **Live radio from across the planet — explore thousands of live internet radio stations on an interactive 3D Earth globe.**
+<h1 align="center">Radio Jahan (رادیو جهان)</h1>
+
+<p align="center">
+  <strong>Live radio from across the planet — explore thousands of live internet radio stations on an interactive 3D Earth globe.</strong>
+</p>
+
+<p align="center">
+  <a href="https://myket.ir/app/ir.rafazi.radiojahan">
+    <img src="https://img.shields.io/badge/Download%20on-Myket%20(%D9%85%D8%A7%DB%8C%DA%A9%D8%AA)-00A8E8?style=for-the-badge&logo=android&logoColor=white" alt="Download Radio Jahan on Myket" />
+  </a>
+</p>
 
 Radio Jahan is a mobile-first, Persian-localized (`fa-IR`, RTL) cross-platform internet radio application built with **Expo** and **React Native**. Spin an offline-textured 3D globe powered by MapLibre GL, pick any of 250 localized countries, filter stations by genre or bitrate quality, and stream live audio seamlessly in the background with lock-screen and Bluetooth media controls.
+
+---
+
+## Download
+
+- **Android (Myket / مایکت):** [https://myket.ir/app/ir.rafazi.radiojahan](https://myket.ir/app/ir.rafazi.radiojahan)
 
 ---
 
